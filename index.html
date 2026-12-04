@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyLogger</title>
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #00ff00;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 80%;
+            max-width: 600px;
+            border: 1px solid #00ff00;
+            padding: 20px;
+        }
+        h1 { text-align: center; }
+        #log-area {
+            height: 300px;
+            overflow-y: auto;
+            background: #1a1a1a;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+        .entry { margin-bottom: 5px; }
+        .timestamp { color: #888; font-size: 12px; }
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔑 KeyLogger</h1>
+        <div id="log-area"></div>
+        <button onclick="clearLogs()">Clear Logs</button>
+        <button onclick="exportLogs()">Export as Text</button>
+    </div>
+
+    <script>
+        const logArea = document.getElementById('log-area');
+        
+        // Load existing logs from LocalStorage
+        window.onload = function() {
+            const savedLogs = localStorage.getItem('keylogger_logs');
+            if (savedLogs) {
+                logArea.innerHTML = savedLogs;
+            }
+        };
+
+        document.addEventListener('keydown', function(e) {
+            let key = e.key;
+            
+            // Format special keys
+            if (key === 'Enter') key = '[ENTER]\n';
+            else if (key === 'Backspace') key = '[BS]';
+            else if (key === 'Space') key = ' ';
+            else if (key.length > 1) key = '[' + key + ']';
+
+            // Create log entry
+            const entry = document.createElement('div');
+            entry.className = 'entry';
+            const time = new Date().toLocaleTimeString();
+            entry.innerHTML = `<span class="timestamp">[${time}]</span> ${key}`;
+            
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+
+            // Save to LocalStorage
+            saveLogs();
+        });
+
+        function saveLogs() {
+            localStorage.setItem('keylogger_logs', logArea.innerHTML);
+        }
+
+        function clearLogs() {
+            logArea.innerHTML = '';
+            localStorage.removeItem('keylogger_logs');
+        }
+
+        function exportLogs() {
+            const text = logArea.innerText;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'keys.txt';
+            a.click();
+        }
+    </script>
+</body>
+</html>
