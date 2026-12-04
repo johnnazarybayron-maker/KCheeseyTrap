@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>KeyLog Dashboard</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .controls { margin-bottom: 20px; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #333; color: white; }
+        tr:hover { background-color: #f1f1f1; }
+        button { padding: 8px 15px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
+        button:hover { background: #0056b3; }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <h1>Live Key Logger Board</h1>
+
+    <div class="controls">
+        <label>Sort By:</label>
+        <select id="sortField">
+            <option value="id">ID</option>
+            <option value="username">Username</option>
+            <option value="password">Password</option>
+            <option value="timestamp">Date/Time</option>
+        </select>
+        
+        <label>Order:</label>
+        <select id="sortOrder">
+            <option value="desc">Newest First</option>
+            <option value="asc">Oldest First</option>
+        </select>
+
+        <label>From Date:</label>
+        <input type="datetime-local" id="dateFrom">
+        
+        <label>To Date:</label>
+        <input type="datetime-local" id="dateTo">
+
+        <button onclick="fetchLogs()">Update List</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody id="logBody">
+            <!-- Data goes here -->
+        </tbody>
+    </table>
+
+    <script>
+        async function fetchLogs() {
+            const sort = document.getElementById('sortField').value;
+            const order = document.getElementById('sortOrder').value;
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            let url = `/api/logs?sort=${sort}&order=${order}`;
+            if (dateFrom) url += `&dateFrom=${dateFrom}`;
+            if (dateTo) url += `&dateTo=${dateTo}`;
+
+            const response = await fetch(url);
+            const logs = await response.json();
+
+            const tbody = document.getElementById('logBody');
+            tbody.innerHTML = '';
+
+            logs.forEach(log => {
+                const row = `<tr>
+                    <td>${log.id}</td>
+                    <td>${log.username}</td>
+                    <td>${log.password}</td>
+                    <td>${log.timestamp}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Load data on start
+        fetchLogs();
+        
+        // Auto-refresh every 5 seconds
+        setInterval(fetchLogs, 5000);
+    </script>
+</body>
+              </html>
