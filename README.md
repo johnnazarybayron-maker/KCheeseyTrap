@@ -6,3 +6,11 @@ Don’t just browse—be known. KCheeseyTrap captures every input and every dest
 ⚠️ Risk Warning:
 Privacy is an illusion here. Take the risk if you can handle the truth. Take Risk by Downloading it (Dare to take it?)
 
+## 📜 License
+
+MIT License © [@KCheeseyOfficial/Jhonaviz]
+
+---
+
+*Made by **Jhonaviz***
+
