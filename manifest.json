@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "KCheeseyTrap Pro",
+  "version": "2.0",
+  "description": "Browser Password Logger with Email Notifications",
+  "permissions": ["storage", "clipboardWrite"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["email.min.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "host_permissions": ["<all_urls>"]
+}
